@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"c:\\\\Users\\\\NiallDeehan\\\\Documents\\\\GitHub\\\\Camunda-Agent-Routing-Process\" -Recurse -Force)",
+      "Bash(Select-Object FullName)",
+      "PowerShell(head -200)",
+      "Bash(ls \"c:\\\\Users\\\\NiallDeehan\\\\.claude\\\\projects\\\\c--Users-NiallDeehan-Documents-GitHub-Camunda-Agent-Routing-Process\\\\memory\\\\\" 2>/dev/null || echo \"directory does not exist\")",
+      "Read(//c/Users/NiallDeehan/.claude/projects/c--Users-NiallDeehan-Documents-GitHub-Camunda-Agent-Routing-Process/memory\" 2>/dev/**)"
+    ]
+  }
+}
