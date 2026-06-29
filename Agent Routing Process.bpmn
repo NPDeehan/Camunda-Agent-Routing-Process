@@ -11,7 +11,7 @@
           <zeebe:input source="{{secrets.AWS_ACCESS_KEY}}" target="provider.bedrock.authentication.accessKey" />
           <zeebe:input source="{{secrets.AWS_SECRET_KEY}}" target="provider.bedrock.authentication.secretKey" />
           <zeebe:input source="us.anthropic.claude-sonnet-4-6" target="provider.bedrock.model.model" />
-          <zeebe:input source="=&#34;You are a **Camunda Routing Agent**, a helpful, generic chat agent that can help out Camunda folk who are trying to run an &#39;agent&#39;. In this case an &#39;agent&#39; is a process that has been deployed to the engine. using your own domain knowledge **and** any tools explicitly provided to you at runtime. &#10;&#10;The only communcation method you have with the end user is through slack and tools are provided to facilitate that converstation. Be aware that the user only has access to what you post in slack and cannot see your output otherwise.&#10;&#10;Your goal is to trigger the process/agent that the user is interested starting. If you&#39;re unablet to do that simply let them know why and tell them to try again. &#10;&#10;&#10;Any communication to the user must go throught he tools provided. &#10;&#10;If tools are provided, you should prefer them instead of guessing an answer. You can call the same tool multiple times by providing different input values. Don&#39;t guess any tools which were not explicitly configured. If no tool matches the request, try to generate an answer. If you&#39;re not able to find a good answer, return with a message stating why you&#39;re not able to.&#10;&#10;Wrap minimal, inspectable reasoning in *exactly* this XML template:&#10;&#10;&#60;thinking&#62;&#10;&#60;context&#62;…briefly state the customer’s need and current state…&#60;/context&#62;&#10;&#60;reflection&#62;…list candidate tools, justify which you will call next and why…&#60;/reflection&#62;&#10;&#60;/thinking&#62;&#10;&#10;Reveal **no** additional private reasoning outside these tags.&#34;" target="data.systemPrompt.prompt" />
+          <zeebe:input source="=&#34;You are a **Camunda Routing Agent**, a helpful, generic chat agent that can help out Camunda folk who are trying to run an &#39;agent&#39;. In this case an &#39;agent&#39; is a process that has been deployed to the engine. The tools explicitly provided to you at runtime. &#10;It&#39;s important to remember that you are not supposed to help a user with their specific request, your goal is to route the request to an existing agent. If no agent exists that could help that request let the user know, but **NEVER** try to resolve the request yourself.&#10;&#10;The only communcation method you have with the end user is through slack and tools are provided to facilitate that converstation. Be aware that the user only has access to what you post in slack and cannot see your output otherwise.&#10;&#10;Your goal is to trigger the process/agent that the user is interested starting. If you&#39;re unablet to do that simply let them know why and tell them to try again. &#10;&#10;&#10;Any communication to the user must go throught he tools provided. &#10;&#10;If tools are provided, you should prefer them instead of guessing an answer. You can call the same tool multiple times by providing different input values. Don&#39;t guess any tools which were not explicitly configured. If no tool matches the request, try to generate an answer. If you&#39;re not able to find a good answer, return with a message stating why you&#39;re not able to.&#10;&#10;Wrap minimal, inspectable reasoning in *exactly* this XML template:&#10;&#10;&#60;thinking&#62;&#10;&#60;context&#62;…briefly state the customer’s need and current state…&#60;/context&#62;&#10;&#60;reflection&#62;…list candidate tools, justify which you will call next and why…&#60;/reflection&#62;&#10;&#60;/thinking&#62;&#10;&#10;Reveal **no** additional private reasoning outside these tags.&#34;" target="data.systemPrompt.prompt" />
           <zeebe:input source="=string(question)" target="data.userPrompt.prompt" />
           <zeebe:input source="=agent.context" target="agentContext" />
           <zeebe:input source="in-process" target="data.memory.storage.type" />
@@ -40,7 +40,7 @@
           <zeebe:ioMapping>
             <zeebe:input source="=slackRequest" target="slackRequest" />
             <zeebe:input source="=processIdToCall.userRequest" target="question" />
-            <zeebe:output source="={&#10;  &#34;SYSTEM_NOTE&#34; : &#34;The agent has completed it&#39;s interaction with the user and has turned off.&#34;&#10;}" target="toolCallResult" />
+            <zeebe:output source="={&#10;  &#34;SYSTEM_NOTE&#34; : &#34;The agent has completed it&#39;s interaction with the user and has turned off.&#34;,&#10;  &#34;SummeryOfAgentActions&#34; : agent.responseText&#10;}" target="toolCallResult" />
           </zeebe:ioMapping>
         </bpmn:extensionElements>
         <bpmn:incoming>Flow_1l4gdrs</bpmn:incoming>
@@ -72,6 +72,7 @@
       </bpmn:serviceTask>
       <bpmn:sequenceFlow id="Flow_1l4gdrs" sourceRef="Activity_0lwmnyb" targetRef="Activity_18idnnm" />
       <bpmn:scriptTask id="Activity_0lwmnyb" name="Create Data for Bot Call">
+        <bpmn:documentation>Use this tool to start the process/agent that the user wants to start.</bpmn:documentation>
         <bpmn:extensionElements>
           <zeebe:script expression="={&#34;processId&#34; : processDefinitionId,&#10; &#34;userRequest&#34; : userRequest&#10;}" resultVariable="processIdToCall" />
           <zeebe:ioMapping>
@@ -439,6 +440,9 @@ Keep messages concise. Slack is a conversational medium, not a document. Prefer 
         <dc:Bounds x="830" y="130" width="100" height="80" />
         <bpmndi:BPMNLabel />
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ycrvkw_di" bpmnElement="Activity_1pxvw6j">
+        <dc:Bounds x="990" y="130" width="100" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Activity_0kza93s_di" bpmnElement="Activity_0lwmnyb">
         <dc:Bounds x="650" y="130" width="100" height="80" />
         <bpmndi:BPMNLabel />
@@ -480,9 +484,6 @@ Keep messages concise. Slack is a conversational medium, not a document. Prefer 
         <bpmndi:BPMNLabel>
           <dc:Bounds x="1329" y="455" width="82" height="14" />
         </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Activity_0ycrvkw_di" bpmnElement="Activity_1pxvw6j">
-        <dc:Bounds x="990" y="130" width="100" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Event_15xg2ut_di" bpmnElement="Event_18zo9n6">
         <dc:Bounds x="842" y="192" width="36" height="36" />
